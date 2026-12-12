@@ -5,8 +5,10 @@ An interactive Power BI report that analyses bank transaction data across custom
 **Dashboard title:** Finance Analyses
 **Currency:** INR
 **Data period:** 01 Jan 2023 – 30 Apr 2026
+## Dashboard Preview
 
----
+![Overview Analyses](Dashboard_overview.png)
+
 
 ## Project Structure
 
