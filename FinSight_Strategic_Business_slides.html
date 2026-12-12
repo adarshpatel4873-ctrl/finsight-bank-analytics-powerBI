@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight – Volume, Velocity, and Friction</title>
+<style>
+:root{--bg:#050d24;--ink:#f4f7ff;--mute:#9fb0d6;--blue:#2f8cff;--violet:#9b4dff;--pink:#d946ef;--red:#ff6b5e;--green:#3be28a;--gold:#e8c65a;
+--glass:rgba(120,140,200,.14);--line:rgba(140,160,220,.35);
+--sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#02060f;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;}
+.slide{position:absolute;inset:0;padding:56px 64px;display:none;overflow:hidden;
+background:radial-gradient(ellipse at 80% 0%,#12307a55,transparent 55%),radial-gradient(ellipse at 0% 100%,#4a1a8a40,transparent 50%),var(--bg)}
+.slide.on{display:block}
+h1{font-size:54px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:40px;font-weight:800;letter-spacing:-.01em;margin-bottom:34px}
+.mono{font-family:var(--mono)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 40px #3b5bff22 inset,0 10px 40px #0006}
+.grid{display:grid;gap:28px}
+/* 1 */
+.title{text-align:center}.title h1{font-size:64px;margin-top:40px}
+.title .sub{font-family:var(--mono);color:var(--blue);font-size:24px;margin-top:22px}
+.title svg{display:block;margin:56px auto 0;width:560px;height:290px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(135deg,#ffffff22,#ffffff08)}
+/* 2 */
+.flow{grid-template-columns:260px 1fr 260px;align-items:center;height:480px}
+.kpi{padding:26px;text-align:center}.kpi .l{font-family:var(--mono);font-size:15px;color:var(--mute)}
+.kpi .v{font-family:var(--mono);font-size:38px;margin:8px 0}.up{color:var(--green);font-family:var(--mono);font-size:17px}
+.big{padding:34px;text-align:center;border-top:6px solid var(--violet)}
+.big .v{font-family:var(--mono);font-size:88px;margin:14px 0 6px}.big .up{font-size:30px}
+.big .avg{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:17px}
+.col{display:grid;gap:30px}
+/* 3 */
+table{width:100%;border-collapse:collapse}
+th,td{padding:18px 20px;border:1px solid var(--line);text-align:left;font-size:24px}
+th{font-family:var(--mono);font-size:19px;font-weight:400;color:var(--mute)}
+td.n{font-family:var(--mono);font-size:21px}td.r{font-size:20px}
+.track{height:20px;border-radius:12px;border:1px solid var(--line);background:#0003}.track i{display:block;height:100%;border-radius:12px}
+.note{position:absolute;right:64px;bottom:44px;width:470px;padding:22px 26px;font-family:var(--mono);font-size:20px;line-height:1.45}
+/* 4 */
+.arch{padding:30px 34px;height:470px}.arch .hd{display:flex;align-items:center;gap:26px;padding-bottom:20px;border-bottom:3px solid}
+.arch .hd b{font-size:34px}.arch dt{font-family:var(--mono);font-weight:700;font-size:20px;margin-top:22px}
+.arch dd{font-family:var(--mono);font-size:20px;line-height:1.4;color:#dbe4ff;margin-top:4px}
+.fig{width:48px;height:92px;border-radius:24px 24px 6px 6px;opacity:.85}
+/* 5 */
+.topo{grid-template-columns:1fr 340px;align-items:stretch}
+.hubs{position:relative;height:480px}.chip{position:absolute;padding:12px 20px;font-family:var(--mono);font-size:22px;border-radius:10px;background:var(--glass);border:1px solid var(--line)}
+.dot{position:absolute;width:26px;height:26px;border-radius:7px;background:#ff8a78;box-shadow:0 0 30px 8px #ff6aa688}
+.ring{width:210px;height:210px;border-radius:50%;margin:10px auto 22px;display:grid;place-items:center;
+background:conic-gradient(#ff6b5e 0 37.6%,#9b4dff 37.6% 62%,#d946ef 62% 82%,#2f8cff 82% 91%,#3a3aff 91%)}
+.ring span{width:140px;height:140px;border-radius:50%;background:#0a1230;display:grid;place-items:center;color:#ff6b5e;font-family:var(--mono);font-size:34px}
+.side{padding:28px;font-size:23px;line-height:1.45}
+/* 6 */
+.two{grid-template-columns:1fr 1fr}.mod{height:370px;overflow:hidden;border-width:2px}
+.mod h3{padding:16px 24px;font-size:26px;border-bottom:1px solid var(--line)}
+.bars{display:flex;align-items:flex-end;gap:12px;height:190px;padding:0 26px;margin-top:44px;position:relative}
+.bars i{flex:1;border:2px solid;border-radius:6px 6px 2px 2px}.pk{position:absolute;top:-34px;font-family:var(--mono);font-size:22px}
+.mod p{padding:18px 26px;font-size:20px;line-height:1.4}.mod p b{font-family:var(--mono)}
+.alert{margin-top:24px;padding:20px 30px;border:2px solid var(--red);border-radius:16px;background:#ff6b5e14;color:var(--red);font-size:28px;font-weight:700;line-height:1.3}
+/* 7 */
+.fric{grid-template-columns:1fr 1fr 1fr;align-items:end}
+.top{padding:18px;text-align:center;font-size:30px;font-weight:700;border:2px solid var(--violet);border-radius:16px;background:#9b4dff1c;margin-bottom:26px}
+.st{padding:28px 20px;text-align:center;height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.st .p{font-family:var(--mono);font-size:44px}.st .t{font-size:26px;font-weight:600}.st .d{font-size:18px;color:var(--mute)}
+/* 8 */
+.mand{grid-template-columns:repeat(3,1fr);margin-top:70px}
+.hex{padding:36px 28px;text-align:center;min-height:380px;border-width:3px}
+.hex h3{font-size:32px;line-height:1.2;margin-bottom:22px}.hex p{font-family:var(--mono);font-size:19px;line-height:1.5;margin-top:14px;color:#dbe4ff}
+/* nav */
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:5}
+#nav button{background:#ffffff18;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:14px}
+#nav button:focus-visible{outline:2px solid var(--blue)}#nav span{color:var(--mute);font-size:13px;min-width:46px;text-align:center}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide title on">
+<h1>Volume, Velocity, and Friction</h1>
+<p class="sub">FinSight Strategic Business Review &amp; Performance Synthesis</p>
+<svg viewBox="0 0 560 290" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9b4dff"/><stop offset="1" stop-color="#2fa8ff"/></linearGradient></defs>
+<path d="M50 250 C90 190 110 170 140 200 C170 230 190 190 215 150 C240 105 270 105 290 140 C310 175 340 170 380 130 C410 100 440 85 500 50" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round"/></svg>
+</section>
+
+<section class="slide">
+<h2>The 455 Million Revenue Engine</h2>
+<div class="grid flow">
+ <div class="glass kpi"><div class="l">FUEL</div><div class="v">50,000</div><div style="font-family:var(--mono);font-size:24px">Total Transactions</div><div class="up" style="margin-top:14px">▲ 42.7% YoY</div></div>
+ <div class="glass big"><div class="mono" style="font-size:22px;color:var(--mute)">TOTAL VOLUME PROCESSED</div><div class="v">455.53M</div><div class="up">▲ 43.0% YoY</div><div class="avg">Avg Transaction Value: 9.11K <span class="up" style="font-size:17px">(▲ 0.2%)</span></div></div>
+ <div class="col">
+  <div class="glass kpi" style="border-top:5px solid var(--pink)"><div class="l">TOTAL FEE GENERATED</div><div class="v">726.24K</div><div class="up">(▲ 44.0% YoY)</div></div>
+  <div class="glass kpi" style="border-top:5px solid #6c8cd9"><div class="l">TOTAL TAX</div><div class="v">130.74K</div><div class="up">(▲ 44.0% YoY)</div></div>
+ </div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Segment Diagnostic: Scale vs. Specialization</h2>
+<div class="glass" style="padding:14px"><table>
+<tr><th>Segment Name</th><th>Total Volume</th><th style="width:300px">Volume Share</th><th>Strategic Role</th></tr>
+<tr><td>Retail</td><td class="n">248.08M</td><td><div class="track"><i style="width:100%;background:#1a78ff"></i></div></td><td class="r">The Engine: Mass Market Scale</td></tr>
+<tr><td>Premium</td><td class="n">84.31M</td><td><div class="track"><i style="width:34%;background:#8a3dff"></i></div></td><td class="r">The Bridge: Emerging Affluence</td></tr>
+<tr><td>SME</td><td class="n">71.85M</td><td><div class="track"><i style="width:29%;background:#c026d3"></i></div></td><td class="r">The Backbone: Commercial Velocity</td></tr>
+<tr><td>Corporate</td><td class="n">30.83M</td><td><div class="track"><i style="width:12.4%;background:#5c7cc8"></i></div></td><td class="r">The Anchor: Institutional Stability</td></tr>
+<tr><td>Wealth</td><td class="n">20.47M</td><td><div class="track"><i style="width:8.3%;background:#ff6b5e"></i></div></td><td class="r">The Apex: High-Margin Efficiency</td></tr>
+</table></div>
+<div class="glass note">Retail outpaces all other segments combined by a factor of 1.2x.</div>
+</section>
+
+<section class="slide">
+<h2>Customer Archetype Mapping</h2>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+ <div class="glass arch" style="border-color:#2f8cff88"><div class="hd" style="border-color:var(--blue)"><div class="fig" style="background:linear-gradient(#2f8cff,#2f8cff33)"></div><b>The Velocity Driver</b></div>
+  <dl><dt>Demographic Synthesis</dt><dd>Salaried Professionals &amp; Students</dd><dt>Financial Footprint</dt><dd>Avg Annual Income ~180K - 800K</dd><dt>Strategic Trait</dt><dd>High frequency, lower average transaction value. Drives the 50,000 transaction count.</dd></dl></div>
+ <div class="glass arch" style="border-color:#9b4dff88"><div class="hd" style="border-color:var(--violet)"><div class="fig" style="background:linear-gradient(#b266ff,#9b4dff33)"></div><b>The Capital Anchor</b></div>
+  <dl><dt>Demographic Synthesis</dt><dd>Business Owners &amp; Retired Executives</dd><dt>Financial Footprint</dt><dd>Avg Annual Income 1.5M - 4.4M+</dd><dt>Strategic Trait</dt><dd>Low frequency, massive average transaction value. Drives margin efficiency.</dd></dl></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>The Economic Topography</h2>
+<div class="grid topo">
+ <div class="hubs">
+  <div class="dot" style="left:300px;top:200px"></div><div class="dot" style="left:240px;top:300px;background:#ff9f6a"></div><div class="dot" style="left:130px;top:230px;background:#c46bff"></div>
+  <div class="chip" style="left:260px;top:0">Maharashtra: 68.29M</div>
+  <div class="chip" style="left:340px;top:310px">Karnataka: 52.86M</div>
+  <div class="chip" style="left:0;top:380px">Gujarat: 50.06M</div>
+ </div>
+ <div class="glass side"><div class="ring"><span>37.6%</span></div>Hyper-Concentration. Just three industrial and tech hubs account for ~171.21M of the total 455M volume. The remaining footprint is fragmented across 11+ states.</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Transaction Modality Dynamics</h2>
+<div class="grid two" style="gap:40px">
+ <div class="glass mod" style="border-color:var(--blue)"><h3 style="color:#3aa8ff">Volume Leaders</h3>
+  <div class="bars" style="color:var(--blue)"><span class="pk" style="left:57%">130.93M</span>
+   <i style="height:22%"></i><i style="height:38%"></i><i style="height:46%"></i><i style="height:60%"></i><i style="height:72%"></i><i style="height:100%"></i><i style="height:38%"></i><i style="height:30%"></i><i style="height:20%"></i><i style="height:12%"></i></div>
+  <p><b>Metric focus:</b> Raw transaction count and volume scale.</p></div>
+ <div class="glass mod" style="border-color:var(--pink)"><h3 style="color:#e879f9">Fee Generators</h3>
+  <div class="bars" style="color:var(--pink)"><span class="pk" style="left:58%">204K</span>
+   <i style="height:22%"></i><i style="height:38%"></i><i style="height:28%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:76%"></i><i style="height:100%"></i><i style="height:36%"></i><i style="height:22%"></i><i style="height:12%"></i></div>
+  <p><b>Metric focus:</b> Profitability per transaction type.</p></div>
+</div>
+<div class="alert">Volume does not strictly correlate with fee efficiency. Transaction routing must prioritize high-margin modalities in FY25.</div>
+</section>
+
+<section class="slide">
+<h2>The Friction Waterfall: Diagnosing the 10.4% Leak</h2>
+<div class="top">100% Initiated Transactions</div>
+<div class="grid fric">
+ <div class="glass st" style="border-color:var(--gold)"><div class="t" style="color:var(--gold)">PENDING:</div><div class="t">System Latency</div><div class="p" style="color:var(--gold)">(4.2%)</div></div>
+ <div class="glass st" style="border-color:var(--blue);height:340px"><div class="t" style="color:#4aa8ff">SUCCESS:</div><div class="t">Revenue Realized</div><div class="p" style="color:#4aa8ff">(85.4%)</div></div>
+ <div class="glass st" style="border-color:var(--red)"><div class="t" style="color:var(--red)">FAILED:</div><div class="t">Operational Friction</div><div class="p" style="color:var(--red)">(10.4%)</div><div class="d mono">10.4% of 50,000 transactions represents a massive bottleneck in the customer journey and direct fee leakage.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>FY25 Strategic Mandate</h2>
+<div class="grid mand">
+ <div class="glass hex" style="border-color:var(--blue)"><h3>Scale the<br>Retail Engine</h3><p>Leverage the 248M volume base.</p><p>Deploy targeted archetype marketing to young salaried professionals outside the big three states.</p></div>
+ <div class="glass hex" style="border-color:var(--violet)"><h3>Diversify the<br>Topography</h3><p>Reduce over-reliance on the MH/KA/GJ triad (171M combined).</p><p>Activate SME and Corporate segments in secondary tech hubs (e.g., Telangana, Tamil Nadu).</p></div>
+ <div class="glass hex" style="border-color:var(--red)"><h3>Seal the<br>Friction Leak</h3><p>Reclaim the 10.4% failure rate.</p><p>Audit payment gateways and transaction routing to convert failed attempts into realized 726K+ fee structures.</p></div>
+</div>
+</section>
+
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+(function(){
+  var s=[].slice.call(document.querySelectorAll('.slide')),i=0,st=document.getElementById('stage');
+  function fit(){var k=Math.min(innerWidth/1280,(innerHeight-44)/720);st.style.transform='translate(-50%,-50%) scale('+k+')';}
+  function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(e,j){e.classList.toggle('on',j===i)});
+    document.getElementById('count').textContent=(i+1)+' / '+s.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+  addEventListener('resize',fit);fit();
+  addEventListener('keydown',function(e){if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1)show(i+1);if(['ArrowLeft','PageUp'].indexOf(e.key)>-1)show(i-1);});
+  document.getElementById('next').onclick=function(){show(i+1)};document.getElementById('prev').onclick=function(){show(i-1)};
+  show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>
